@@ -1,85 +1,172 @@
+
 # Spring AI Chat
 
-A simple full-stack AI chat application built with **Spring AI** and **React**. Pick a model from the dropdown, send a message, and get the reply rendered as formatted Markdown.
+A simple full-stack AI chat application built with **Spring AI** and **React**. Choose between multiple AI models, send messages, and receive AI-generated responses rendered as formatted Markdown.
 
-The project connects to two different LLM providers through one small REST API:
+The application integrates two different LLM providers through a unified chat interface, allowing users to switch between models without changing how they interact with the application.
 
-| Model | Provider | Spring AI integration |
-|-------|----------|-----------------------|
-| Gemini | Google GenAI | `spring-ai-starter-model-google-genai` |
-| GPT-OSS 120B | Groq (OpenAI-compatible API) | `spring-ai-starter-model-openai` |
+## Screenshots
 
----
+The application supports both Gemini and GPT-OSS 120B, with a clean chat interface for interacting with different AI models.
+
+<table>
+  <tr>
+    <td align="center"><strong>Gemini (Google)</strong></td>
+    <td align="center"><strong>GPT-OSS 120B (Groq)</strong></td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/gemini-chat.png" alt="Gemini Chat Interface" width="100%">
+    </td>
+    <td width="50%">
+      <img src="docs/images/groq-chat.webp" alt="GPT-OSS 120B Chat Interface" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Features
 
-- Switch between two AI models from the UI
-- Chat interface with typing indicator
-- AI replies rendered as Markdown (bold, lists, headings, code blocks, tables)
-- Full Arabic (RTL) and English support with automatic text direction
-- Light and dark mode, following the system theme
-- API keys are read from environment variables and never stored in the code
-
----
+- **Multiple AI Models:** Switch between Gemini and GPT-OSS 120B directly from the chat interface.
+- **Unified Chat Interface:** Interact with different AI providers through one application.
+- **Markdown Rendering:** AI responses support formatted text, bold, headings, lists, tables, and code blocks.
+- **Code Formatting:** Display programming code in properly formatted code blocks.
+- **Arabic & English Support:** Full RTL and LTR support with automatic text direction detection.
+- **Responsive Chat UI:** Clean and simple interface for sending and receiving messages.
+- **Typing Indicator:** Visual feedback while waiting for AI responses.
+- **Light & Dark Mode:** Automatically follows the system theme.
+- **Secure API Key Management:** API keys are loaded from environment variables and are never hard-coded.
 
 ## Tech Stack
 
-**Backend**
+### Backend
 - Java 17+
 - Spring Boot
-- Spring AI (Google GenAI and OpenAI-compatible chat models)
+- Spring AI
+- Google GenAI Integration
+- OpenAI-compatible API Integration
 
-**Frontend**
+### Frontend
 - React
 - Vite
-- `react-markdown`
-- Plain CSS
+- JavaScript
+- React Markdown
+- CSS
 
----
+### AI Providers
+
+| Model | Provider | Spring AI Integration |
+|---|---|---|
+| Gemini | Google | `spring-ai-starter-model-google-genai` |
+| GPT-OSS 120B | Groq | `spring-ai-starter-model-openai` |
+
+## Architecture
+
+The application follows a simple client-server architecture.
+
+```text
+             React Frontend
+                   |
+                   |
+             User Message
+                   |
+                   v
+             Spring Boot API
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+    Gemini API          Groq API
+          |                 |
+          v                 v
+    Gemini Model      GPT-OSS 120B
+          |                 |
+          +--------+--------+
+                   |
+                   v
+             AI Response
+                   |
+                   v
+             React Frontend
+                   |
+                   v
+            Markdown Rendering
+```
+
+The frontend communicates with the Spring Boot backend through REST API endpoints. The backend routes each request to the selected AI provider using Spring AI.
 
 ## Project Structure
 
-```
+```text
 .
-├── backend/                         # Spring Boot application
+├── backend/
 │   └── src/main/java/com/saeed/springaidemo/
-│       ├── GeminiController.java    # POST /api/gemini
-│       ├── GroqController.java      # POST /api/openAi
-│       └── CorsConfig.java          # allows the React dev server
+│       ├── GeminiController.java
+│       ├── GroqController.java
+│       └── CorsConfig.java
 │
-├── frontend/                        # React (Vite) application
+├── frontend/
 │   └── src/
-│       ├── App.jsx                  # chat UI + API calls
+│       ├── App.jsx
 │       └── App.css
+│
+├── docs/
+│   └── images/
+│       ├── gemini-chat.png
+│       └── groq-chat.webp
 │
 └── README.md
 ```
 
-> If you keep the backend and frontend in separate repositories, split this README accordingly. Each part is documented independently below.
+### Backend Components
 
----
+| Component | Responsibility |
+|---|---|
+| `GeminiController` | Handles requests sent to the Gemini model. |
+| `GroqController` | Handles requests sent to GPT-OSS 120B through Groq. |
+| `CorsConfig` | Configures CORS to allow communication with the React frontend. |
+
+### Frontend Components
+
+| Component | Responsibility |
+|---|---|
+| `App.jsx` | Main chat interface, model selection, and API communication. |
+| `App.css` | Chat layout, styling, and responsive design. |
 
 ## Getting Started
 
 ### Prerequisites
 
-- JDK 17 or newer
-- Node.js 18 or newer and npm
-- A Google AI Studio API key: https://aistudio.google.com/app/apikey
-- A Groq API key: https://console.groq.com/keys
+Make sure you have the following installed:
 
-### 1. Clone the repository
+- JDK 17 or newer
+- Node.js 18 or newer
+- npm
+- Maven (if not using the Maven Wrapper)
+
+You will also need API keys from:
+
+- **Google AI Studio:** https://aistudio.google.com/app/apikey
+- **Groq Console:** https://console.groq.com/keys
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/<your-username>/<your-repo>.git
+
 cd <your-repo>
 ```
 
-### 2. Run the backend
+### 2. Configure the Backend
 
-The backend reads the API keys from environment variables. **Do not hard-code them.**
+Navigate to the backend directory.
 
-`src/main/resources/application.properties`:
+```bash
+cd backend
+```
+
+Configure the following properties in:
+
+`src/main/resources/application.properties`
 
 ```properties
 spring.application.name=SpringAiDemo
@@ -91,58 +178,95 @@ spring.ai.openai.base-url=https://api.groq.com/openai/v1
 spring.ai.openai.chat.model=openai/gpt-oss-120b
 ```
 
-Set the variables, then start the app.
+### 3. Configure Environment Variables
 
-**macOS / Linux**
-```bash
-export GEMINI_API_KEY=your_google_key
-export GROQ_API_KEY=your_groq_key
-cd backend
-./mvnw spring-boot:run
+The application reads API keys from environment variables.
+
+**Windows PowerShell:**
+
+```powershell
+$env:GEMINI_API_KEY="your_google_api_key"
+$env:GROQ_API_KEY="your_groq_api_key"
 ```
 
-**Windows (PowerShell)**
+**macOS / Linux:**
+
+```bash
+export GEMINI_API_KEY=your_google_api_key
+export GROQ_API_KEY=your_groq_api_key
+```
+
+You can also configure these variables through IntelliJ IDEA:
+
+`Run → Edit Configurations → Environment Variables`
+
+Add:
+
+```text
+GEMINI_API_KEY=your_google_api_key
+GROQ_API_KEY=your_groq_api_key
+```
+
+**Important:** Never commit your API keys to GitHub.
+
+### 4. Run the Backend
+
+From the backend directory:
+
+**Windows:**
+
 ```powershell
-$env:GEMINI_API_KEY="your_google_key"
-$env:GROQ_API_KEY="your_groq_key"
-cd backend
 .\mvnw spring-boot:run
 ```
 
-**IntelliJ IDEA:** go to `Run > Edit Configurations > Environment variables` and add `GEMINI_API_KEY=...;GROQ_API_KEY=...`.
+**macOS / Linux:**
 
-> If your project uses Gradle, use `./gradlew bootRun` instead.
+```bash
+./mvnw spring-boot:run
+```
 
-The backend starts on **http://localhost:8080**.
+The backend will start at:
 
-### 3. Run the frontend
+```text
+http://localhost:8080
+```
+
+### 5. Run the Frontend
+
+Open another terminal and navigate to the frontend directory.
 
 ```bash
 cd frontend
+```
+
+Install the dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+The frontend will be available at:
 
-To point the frontend at a different backend URL, create a `.env` file inside `frontend/`:
-
+```text
+http://localhost:5173
 ```
-VITE_API_URL=http://localhost:8080
-```
-
----
 
 ## API Reference
 
-Both endpoints accept the user message as plain text in the request body and return the model's reply as plain text.
+The backend exposes two REST endpoints, each connected to a different AI model.
 
-| Method | Endpoint | Model |
-|--------|----------|-------|
-| `POST` | `/api/gemini` | Gemini (Google) |
-| `POST` | `/api/openAi` | GPT-OSS 120B (Groq) |
+| Method | Endpoint | AI Model |
+|---|---|---|
+| POST | `/api/gemini` | Gemini (Google) |
+| POST | `/api/openAi` | GPT-OSS 120B (Groq) |
 
-**Request**
+### Request Example
 
 ```http
 POST /api/gemini
@@ -151,15 +275,25 @@ Content-Type: text/plain; charset=utf-8
 Explain what Spring AI is in two sentences.
 ```
 
-**Example with curl**
+### Example Using cURL
+
+**Gemini:**
+
+```bash
+curl -X POST http://localhost:8080/api/gemini \
+  -H "Content-Type: text/plain; charset=utf-8" \
+  -d "What is Java?"
+```
+
+**GPT-OSS 120B:**
 
 ```bash
 curl -X POST http://localhost:8080/api/openAi \
   -H "Content-Type: text/plain; charset=utf-8" \
-  -d "Hello!"
+  -d "Write a C++ program to count from 1 to 10."
 ```
 
-**Controller example**
+### Controller Example
 
 ```java
 @RestController
@@ -170,46 +304,66 @@ public class GeminiController {
     private GoogleGenAiChatModel chatModel;
 
     @PostMapping
-    public ResponseEntity<String> getAnswer(@RequestBody String message) {
-        return ResponseEntity.ok(chatModel.call(message));
+    public ResponseEntity<String> getAnswer(
+            @RequestBody String message) {
+
+        return ResponseEntity.ok(
+            chatModel.call(message)
+        );
     }
 }
 ```
 
----
+## CORS Configuration
 
-## CORS
+Since the React development server and Spring Boot backend run on different origins, CORS is configured to allow communication between them.
 
-The React dev server runs on a different origin than the backend, so `CorsConfig.java` allows requests from `http://localhost:5173` to `/api/**`. If you deploy the frontend somewhere else, add its domain to `allowedOrigins`.
+The backend allows requests from:
 
----
+```text
+http://localhost:5173
+```
+
+The configuration applies to:
+
+```text
+/api/**
+```
+
+If you deploy the frontend to another domain, update the allowed origins accordingly.
 
 ## Troubleshooting
 
-| Problem | Likely cause and fix |
-|---------|----------------------|
-| `Failed to resolve import "react-markdown"` | Run `npm install react-markdown` inside the `frontend` folder, then restart `npm run dev`. |
-| CORS error in the browser console | Make sure `CorsConfig.java` exists, and that the origin matches the URL your frontend runs on. |
-| `401` or `403` from the model | The API key is missing or invalid. Check the environment variables and restart the backend. |
-| Arabic text appears garbled | Make sure the request uses `Content-Type: text/plain; charset=utf-8`. |
-| Replies show raw `**` symbols | The frontend must render AI messages with `react-markdown`. |
-
----
+| Problem | Possible Cause | Solution |
+|---|---|---|
+| Failed to resolve `react-markdown` | Missing frontend dependency | Run `npm install react-markdown`. |
+| CORS error | Incorrect allowed origin | Check `CorsConfig.java`. |
+| 401 or 403 from AI provider | Missing or invalid API key | Verify your environment variables. |
+| Arabic text appears incorrectly | Incorrect request encoding | Use UTF-8 encoding. |
+| Markdown appears as raw symbols | Markdown renderer not configured | Make sure `react-markdown` is installed and used. |
+| Backend fails to start | Incorrect configuration or missing dependencies | Check application properties and Maven dependencies. |
 
 ## Security Notes
 
-- Never commit API keys. Keep them in environment variables or a local `.env` file that is listed in `.gitignore`.
-- If a key was ever pushed or shared publicly, revoke it and generate a new one. Deleting it from a later commit does not remove it from the Git history.
-
----
+- Never hard-code API keys in the source code.
+- Store sensitive credentials in environment variables.
+- Never commit `.env` files containing real credentials.
+- Add sensitive configuration files to `.gitignore`.
+- If an API key is accidentally exposed publicly, revoke it and generate a new one.
+- Deleting an exposed key from a later commit does not remove it from Git history.
 
 ## Roadmap
 
-- [ ] Streaming responses (token by token)
-- [ ] Conversation memory so the model remembers earlier messages
-- [ ] Copy button for AI replies
-- [ ] Chat history saved between sessions
-- [ ] Deployment (Vercel / Netlify for the frontend, Render / Railway for the backend)
+Potential improvements for future versions:
+
+- [ ] Streaming AI responses (token by token).
+- [ ] Conversation memory to maintain context across messages.
+- [ ] Persistent chat history.
+- [ ] Copy button for AI responses and code blocks.
+- [ ] Better error handling and loading states.
+- [ ] Additional AI model providers.
+- [ ] Deployment using Vercel / Netlify and Render / Railway.
+
 
 ---
 
